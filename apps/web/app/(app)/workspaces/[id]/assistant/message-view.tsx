@@ -26,7 +26,7 @@ function AnswerText({
             type="button"
             onClick={(e) => onOpen(citation, e.currentTarget)}
             aria-label={`Buka sumber ${segment.marker}: ${citation.filename}`}
-            className="mx-0.5 rounded bg-gray-200 px-1.5 text-xs font-medium text-gray-900 hover:bg-gray-300 focus:ring-2 focus:ring-gray-500 focus:outline-none"
+            className="mx-0.5 rounded bg-line px-1.5 text-xs font-medium text-foreground hover:bg-line focus:ring-2 focus:ring-primary focus:outline-none"
           >
             {segment.marker}
           </button>
@@ -54,7 +54,7 @@ function FeedbackButtons({
         if (message.feedback !== value) onFeedback(value);
         setCommenting(value === -1);
       }}
-      className={`rounded px-2 py-0.5 ${message.feedback === value ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-800 hover:bg-gray-200"}`}
+      className={`rounded px-2 py-0.5 ${message.feedback === value ? "bg-primary text-white" : "bg-surface-alt text-foreground hover:bg-line"}`}
     >
       {icon}
     </button>
@@ -80,9 +80,9 @@ function FeedbackButtons({
             maxLength={1000}
             placeholder="Apa yang kurang? (opsional)"
             aria-label="Komentar feedback"
-            className="w-full rounded border border-gray-300 px-2 py-1"
+            className="field py-1"
           />
-          <button className="rounded bg-gray-900 px-3 py-1 text-white">Kirim</button>
+          <button className="rounded bg-primary px-3 py-1 text-white">Kirim</button>
         </form>
       )}
     </div>
@@ -103,7 +103,7 @@ export function MessageView({
   if (message.role === "user") {
     return (
       <div className="flex justify-end">
-        <p className="max-w-[85%] rounded-lg bg-gray-900 px-4 py-2 text-sm whitespace-pre-wrap text-white">
+        <p className="max-w-[85%] rounded-lg bg-primary px-4 py-2 text-sm whitespace-pre-wrap text-white">
           {message.content}
         </p>
       </div>
@@ -111,9 +111,9 @@ export function MessageView({
   }
   if (message.status === "error") {
     return (
-      <div role="alert" className="max-w-[85%] rounded-lg border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">
+      <div role="alert" className="max-w-[85%] rounded-lg border border-danger bg-danger-soft px-4 py-3 text-sm text-danger-text">
         <p>{message.error ?? "Terjadi kesalahan saat menjawab."}</p>
-        <button onClick={onRetry} className="mt-2 underline">
+        <button onClick={onRetry} className="btn btn-secondary btn-sm mt-2">
           Coba lagi
         </button>
       </div>
@@ -121,7 +121,7 @@ export function MessageView({
   }
   if (message.refused) {
     return (
-      <div className="max-w-[85%] rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+      <div className="max-w-[85%] rounded-lg border border-warning bg-warning-soft px-4 py-3 text-sm text-warning-text">
         <p className="font-medium">Informasi tidak ditemukan di dokumen</p>
         <p className="mt-1 whitespace-pre-wrap">{message.content}</p>
       </div>
@@ -130,15 +130,15 @@ export function MessageView({
   const waiting = message.status === "streaming" && message.content === "";
   return (
     <div className="max-w-[85%]">
-      <div className="rounded-lg border bg-white px-4 py-3 text-sm whitespace-pre-wrap">
+      <div className="rounded-lg border bg-surface px-4 py-3 text-sm whitespace-pre-wrap">
         {waiting ? (
-          <span role="status" aria-label="AI sedang menjawab" className="text-gray-500">
+          <span role="status" aria-label="AI sedang menjawab" className="text-muted">
             Menjawab…
           </span>
         ) : (
           <AnswerText message={message} onOpen={onOpenCitation} />
         )}
-        {message.status === "stopped" && <p className="mt-2 text-xs text-gray-500">Dihentikan.</p>}
+        {message.status === "stopped" && <p className="mt-2 text-xs text-muted">Dihentikan.</p>}
       </div>
       {message.status === "done" && message.serverId && (
         <FeedbackButtons message={message} onFeedback={onFeedback} />

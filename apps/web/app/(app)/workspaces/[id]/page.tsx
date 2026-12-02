@@ -74,26 +74,26 @@ export default function WorkspacePage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">{workspace?.name ?? "Workspace"}</h1>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <nav className="mt-3 flex gap-4 text-sm">
-        <Link href={`/workspaces/${id}/knowledge`} className="underline">
+      <h1 className="text-3xl">{workspace?.name ?? "Workspace"}</h1>
+      {error && <p className="mt-2 text-sm text-danger-text">{error}</p>}
+      <nav className="mt-4 flex flex-wrap gap-2 text-sm">
+        <Link href={`/workspaces/${id}/knowledge`} className="chip hover:bg-surface-alt hover:text-foreground">
           Knowledge
         </Link>
-        <Link href={`/workspaces/${id}/assistant`} className="underline">
+        <Link href={`/workspaces/${id}/assistant`} className="chip hover:bg-surface-alt hover:text-foreground">
           AI Assistant
         </Link>
-        <Link href={`/workspaces/${id}/data`} className="underline">
+        <Link href={`/workspaces/${id}/data`} className="chip hover:bg-surface-alt hover:text-foreground">
           Tanya data
         </Link>
-        <Link href={`/workspaces/${id}/data/sources`} className="underline">
+        <Link href={`/workspaces/${id}/data/sources`} className="chip hover:bg-surface-alt hover:text-foreground">
           Sumber data
         </Link>
       </nav>
 
       <h2 className="mt-6 text-lg font-medium">Members</h2>
-      <table className="mt-2 w-full rounded border bg-white text-sm">
-        <thead className="text-left text-gray-500">
+      <table className="card mt-3 w-full text-sm">
+        <thead className="text-left text-muted">
           <tr>
             <th className="px-4 py-2">Email</th>
             <th className="px-4 py-2">Role</th>
@@ -102,11 +102,11 @@ export default function WorkspacePage() {
         </thead>
         <tbody>
           {members.map((m) => (
-            <tr key={m.user_id} className="border-t">
+            <tr key={m.user_id} className="border-t border-line">
               <td className="px-4 py-2">{m.email}</td>
               <td className="px-4 py-2">
                 {canAdmin && m.role !== "admin" ? (
-                  <select value={m.role} onChange={(e) => changeRole(m.user_id, e.target.value as Role)}>
+                  <select className="field w-auto py-1" value={m.role} onChange={(e) => changeRole(m.user_id, e.target.value as Role)}>
                     {ROLES.map((r) => (
                       <option key={r}>{r}</option>
                     ))}
@@ -118,7 +118,7 @@ export default function WorkspacePage() {
               {canAdmin && (
                 <td className="px-4 py-2 text-right">
                   {m.user_id !== user.id && (
-                    <button onClick={() => remove(m.user_id)} className="text-red-600 underline">
+                    <button onClick={() => remove(m.user_id)} className="btn btn-danger btn-sm">
                       Remove
                     </button>
                   )}
@@ -140,7 +140,7 @@ export default function WorkspacePage() {
               placeholder="email@company.com"
               className={`${inputClass} mt-0`}
             />
-            <select name="role" defaultValue="member" className="rounded border px-3 py-2">
+            <select name="role" defaultValue="member" className="field w-auto">
               {ROLES.map((r) => (
                 <option key={r}>{r}</option>
               ))}
@@ -148,7 +148,7 @@ export default function WorkspacePage() {
             <button className={buttonClass}>Create invitation</button>
           </form>
           {invite && (
-            <div className="mt-3 rounded border border-green-300 bg-green-50 p-3 text-sm">
+            <div className="mt-3 rounded-lg border border-success bg-success-soft p-3 text-sm text-success-text">
               <p>
                 Invitation for <strong>{invite.email}</strong>. Share this link once; it is not shown
                 again:

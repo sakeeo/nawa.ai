@@ -86,38 +86,38 @@ export default function DataAnalystPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Tanya data</h1>
+        <h1 className="text-3xl">Tanya data</h1>
         <div className="flex gap-4 text-sm">
-          <Link href={`/workspaces/${id}/data/sources`} className="text-gray-600 underline">
+          <Link href={`/workspaces/${id}/data/sources`} className="text-muted hover:text-foreground">
             Sumber data
           </Link>
-          <Link href={`/workspaces/${id}`} className="text-gray-600 underline">
+          <Link href={`/workspaces/${id}`} className="text-muted hover:text-foreground">
             Kembali ke workspace
           </Link>
         </div>
       </div>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-muted">
         Ajukan pertanyaan bisnis. AI menulis query SQL baca-saja, dan Anda bisa memeriksa SQL, tabel,
         grafik, serta ringkasannya.
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-danger-text">
           {error}
         </p>
       )}
 
       {sources === null ? (
-        !error && <p className="mt-6 text-sm text-gray-500">Memuat…</p>
+        !error && <p className="mt-6 text-sm text-muted">Memuat…</p>
       ) : ready.length === 0 ? (
-        <p className="mt-6 rounded border bg-white p-6 text-center text-sm text-gray-600">
+        <p className="mt-6 rounded-lg border border-line bg-surface p-6 text-center text-sm text-muted">
           Belum ada sumber data yang terhubung.{" "}
-          <Link href={`/workspaces/${id}/data/sources`} className="underline">
+          <Link href={`/workspaces/${id}/data/sources`} className="font-medium">
             Hubungkan sumber data
           </Link>
           .
         </p>
       ) : !canAsk ? (
-        <p className="mt-6 rounded border bg-white p-6 text-center text-sm text-gray-600">
+        <p className="mt-6 rounded-lg border border-line bg-surface p-6 text-center text-sm text-muted">
           Peran viewer hanya dapat melihat. Minta peran member untuk mengajukan pertanyaan.
         </p>
       ) : (
@@ -160,7 +160,7 @@ export default function DataAnalystPage() {
                 key={example}
                 type="button"
                 onClick={() => setQuestion(example)}
-                className="rounded-full border border-gray-300 px-3 py-1 text-xs hover:bg-gray-50"
+                className="rounded-full border border-line px-3 py-1 text-xs hover:bg-surface-alt"
               >
                 {example}
               </button>
@@ -170,7 +170,7 @@ export default function DataAnalystPage() {
             <button disabled={loading || !question.trim() || !sourceId} className={buttonClass}>
               {loading ? "Menganalisis…" : "Tanya"}
             </button>
-            <button type="button" onClick={toggleHistory} className="text-sm underline">
+            <button type="button" onClick={toggleHistory} className="btn btn-ghost btn-sm">
               {showHistory ? "Sembunyikan riwayat" : "Riwayat"}
             </button>
           </div>
@@ -178,23 +178,23 @@ export default function DataAnalystPage() {
       )}
 
       {showHistory && (
-        <section aria-label="Riwayat pertanyaan" className="mt-4 rounded border bg-white p-3 text-sm">
+        <section aria-label="Riwayat pertanyaan" className="mt-4 rounded-lg border border-line bg-surface p-3 text-sm">
           {history === null ? (
-            <p className="text-gray-500">Memuat…</p>
+            <p className="text-muted">Memuat…</p>
           ) : history.length === 0 ? (
-            <p className="text-gray-500">Belum ada pertanyaan.</p>
+            <p className="text-muted">Belum ada pertanyaan.</p>
           ) : (
-            <ul className="divide-y">
+            <ul className="divide-y divide-line">
               {history.map((entry) => (
                 <li key={entry.id} className="flex items-center justify-between gap-3 py-1.5">
                   <button
                     type="button"
                     onClick={() => setQuestion(entry.question)}
-                    className="text-left underline"
+                    className="text-left hover:text-primary-text"
                   >
                     {entry.question}
                   </button>
-                  <span className="shrink-0 text-xs text-gray-600">
+                  <span className="shrink-0 text-xs text-muted">
                     {STATUS_TEXT[entry.status as AskStatus] ?? entry.status} ·{" "}
                     {new Date(entry.created_at).toLocaleString("id-ID")}
                   </span>
@@ -206,7 +206,7 @@ export default function DataAnalystPage() {
       )}
 
       {loading && (
-        <p role="status" aria-busy="true" className="mt-6 text-sm text-gray-600">
+        <p role="status" aria-busy="true" className="mt-6 text-sm text-muted">
           Menyusun dan menjalankan query…
         </p>
       )}

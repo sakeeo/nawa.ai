@@ -46,30 +46,30 @@ export function CitationPanel({
       role="dialog"
       aria-label={`Sumber [${marker}]`}
       onKeyDown={(e) => e.key === "Escape" && onClose()}
-      className="w-80 shrink-0 rounded border bg-white p-4 text-sm outline-none focus:ring-2 focus:ring-gray-400"
+      className="w-80 shrink-0 rounded-lg border border-line bg-surface p-4 text-sm outline-none focus:ring-2 focus:ring-primary"
     >
       <div className="flex items-start justify-between gap-2">
         <h2 className="font-medium break-all">
           [{marker}] {chunk?.filename ?? "Sumber"}
         </h2>
-        <button onClick={onClose} aria-label="Tutup panel sumber" className="text-gray-600 underline">
+        <button onClick={onClose} aria-label="Tutup panel sumber" className="text-muted hover:text-foreground">
           Tutup
         </button>
       </div>
-      {!current && <p className="mt-3 text-gray-500">Memuat…</p>}
+      {!current && <p className="mt-3 text-muted">Memuat…</p>}
       {current?.error && (
-        <p role="alert" className="mt-3 text-red-700">
+        <p role="alert" className="mt-3 text-danger-text">
           {current.error}
         </p>
       )}
       {chunk && (
         <>
-          <p className="mt-1 text-xs text-gray-600">
+          <p className="mt-1 text-xs text-muted">
             {chunk.page !== null && `Halaman ${chunk.page}`}
             {chunk.page !== null && chunk.section_path && " · "}
             {chunk.section_path}
           </p>
-          <mark className="mt-3 block max-h-96 overflow-auto rounded bg-yellow-100 p-3 whitespace-pre-wrap text-gray-900">
+          <mark className="mt-3 block max-h-96 overflow-auto rounded bg-warning-soft p-3 whitespace-pre-wrap text-foreground">
             {chunk.text}
           </mark>
         </>

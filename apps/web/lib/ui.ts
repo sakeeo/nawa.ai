@@ -1,2 +1,6 @@
-export const inputClass = "mt-1 w-full rounded border border-gray-300 px-3 py-2";
-export const buttonClass = "rounded bg-gray-900 px-4 py-2 text-sm text-white disabled:opacity-50";
+// Class helpers backed by the design tokens in app/globals.css (docs/genesis-DESIGN.md).
+export const inputClass = "field mt-1";
+export const buttonClass = "btn btn-primary";
+export const secondaryButtonClass = "btn btn-secondary";
+export const ghostButtonClass = "btn btn-ghost";
+export const dangerButtonClass = "btn btn-danger";

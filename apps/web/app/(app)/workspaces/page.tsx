@@ -43,18 +43,18 @@ export default function WorkspacesPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">Workspaces</h1>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
-      <ul className="mt-4 divide-y rounded border bg-white">
+      <h1 className="text-3xl">Workspaces</h1>
+      {error && <p className="mt-2 text-sm text-danger-text">{error}</p>}
+      <ul className="card mt-6">
         {workspaces.map((w) => (
-          <li key={w.id} className="flex items-center justify-between px-4 py-3">
-            <Link href={`/workspaces/${w.id}`} className="font-medium underline">
+          <li key={w.id} className="list-row">
+            <Link href={`/workspaces/${w.id}`} className="font-medium text-foreground hover:text-primary-text">
               {w.name}
             </Link>
-            <span className="text-xs text-gray-500">{w.role}</span>
+            <span className="chip">{w.role}</span>
           </li>
         ))}
-        {workspaces.length === 0 && <li className="px-4 py-3 text-sm text-gray-500">No workspaces yet.</li>}
+        {workspaces.length === 0 && <li className="list-row text-sm text-muted">No workspaces yet.</li>}
       </ul>
       {user.is_admin && (
         <form onSubmit={create} className="mt-6 flex gap-2">

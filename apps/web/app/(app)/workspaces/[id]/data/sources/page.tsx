@@ -181,35 +181,35 @@ export default function DataSourcesPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Sumber data</h1>
-        <Link href={`/workspaces/${id}`} className="text-sm text-gray-600 underline">
+        <h1 className="text-3xl">Sumber data</h1>
+        <Link href={`/workspaces/${id}`} className="text-sm text-muted hover:text-foreground">
           Kembali ke workspace
         </Link>
       </div>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-muted">
         Hubungkan database PostgreSQL dengan pengguna read-only. AI Data Analyst hanya membaca tabel dan
         kolom yang tercantum di model semantik.
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-danger-text">
           {error}
         </p>
       )}
       {notice && (
-        <p role="status" className="mt-3 text-sm text-green-800">
+        <p role="status" className="mt-3 text-sm text-success-text">
           {notice}
         </p>
       )}
 
       {sources === null ? (
-        !error && <p className="mt-6 text-sm text-gray-500">Memuat…</p>
+        !error && <p className="mt-6 text-sm text-muted">Memuat…</p>
       ) : sources.length === 0 ? (
-        <p className="mt-6 rounded border bg-white p-6 text-center text-sm text-gray-500">
+        <p className="mt-6 rounded-lg border border-line bg-surface p-6 text-center text-sm text-muted">
           Belum ada sumber data
         </p>
       ) : (
-        <table className="mt-6 w-full rounded border bg-white text-sm">
-          <thead className="text-left text-gray-500">
+        <table className="mt-6 w-full rounded-lg border border-line bg-surface text-sm">
+          <thead className="text-left text-muted">
             <tr>
               <th className="px-3 py-2">Nama</th>
               <th className="px-3 py-2">Server</th>
@@ -224,13 +224,13 @@ export default function DataSourcesPage() {
               return (
                 <tr
                   key={source.id}
-                  className={`border-t align-top ${source.id === selectedId ? "bg-blue-50" : ""}`}
+                  className={`border-t border-line align-top ${source.id === selectedId ? "bg-info-soft" : ""}`}
                 >
                   <td className="px-3 py-2">
                     <button
                       onClick={() => selectSource(source.id)}
                       aria-pressed={source.id === selectedId}
-                      className="underline"
+                      className="font-medium"
                     >
                       {source.name}
                     </button>
@@ -240,31 +240,31 @@ export default function DataSourcesPage() {
                   </td>
                   <td className="px-3 py-2">{source.username}</td>
                   <td className="px-3 py-2">
-                    <span className={`rounded px-2 py-0.5 text-xs ${status.className}`}>
+                    <span className={`chip ${status.className}`}>
                       <span aria-hidden="true">{status.icon} </span>
                       {status.text}
                     </span>
                     {source.status === "failed" && source.last_error && (
-                      <p className="mt-1 text-xs text-red-700">{source.last_error}</p>
+                      <p className="mt-1 text-xs text-danger-text">{source.last_error}</p>
                     )}
                   </td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">
                     {canManage && (
                       <>
-                        <button disabled={busy} onClick={() => void retest(source)} className="mr-3 underline">
+                        <button disabled={busy} onClick={() => void retest(source)} className="btn btn-secondary btn-sm mr-2">
                           Uji
                         </button>
                         <button
                           disabled={busy}
                           onClick={() => void discover(source)}
-                          className="mr-3 underline"
+                          className="btn btn-secondary btn-sm mr-2"
                         >
                           Discover
                         </button>
                         <button
                           disabled={busy}
                           onClick={() => void remove(source)}
-                          className="text-red-600 underline"
+                          className="btn btn-danger btn-sm"
                         >
                           Hapus
                         </button>
@@ -279,7 +279,7 @@ export default function DataSourcesPage() {
       )}
 
       {report && report.problems.length > 0 && (
-        <div role="alert" className="mt-3 rounded border border-red-300 bg-red-50 p-3 text-sm">
+        <div role="alert" className="mt-3 rounded-lg border border-danger bg-danger-soft p-3 text-sm">
           <p className="font-medium">Koneksi belum aman atau gagal:</p>
           <ul className="mt-1 list-disc pl-5">
             {report.problems.map((problem) => (
@@ -289,14 +289,14 @@ export default function DataSourcesPage() {
         </div>
       )}
       {report?.ok && (
-        <p role="status" className="mt-3 text-sm text-green-800">
+        <p role="status" className="mt-3 text-sm text-success-text">
           Koneksi berhasil{report.server_version ? ` (${report.server_version.split(" on ")[0]})` : ""}.
           Pengguna ini read-only.
         </p>
       )}
 
       {canManage && (
-        <form onSubmit={create} className="mt-8 rounded border bg-white p-4" noValidate>
+        <form onSubmit={create} className="mt-8 rounded-lg border border-line bg-surface p-4" noValidate>
           <h2 className="text-lg font-medium">Tambah sumber data</h2>
           <div className="mt-2 grid gap-3 sm:grid-cols-2">
             {FIELD_LABELS.map(({ key, label, type }) => (
@@ -325,7 +325,7 @@ export default function DataSourcesPage() {
             </label>
           </div>
           {formProblems.length > 0 && (
-            <ul role="alert" className="mt-3 list-disc pl-5 text-sm text-red-600">
+            <ul role="alert" className="mt-3 list-disc pl-5 text-sm text-danger-text">
               {formProblems.map((problem) => (
                 <li key={problem}>{problem}</li>
               ))}
@@ -340,7 +340,7 @@ export default function DataSourcesPage() {
       {selected && (
         <section className="mt-8">
           <h2 className="text-lg font-medium">Model semantik: {selected.name}</h2>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-muted">
             {model ? `Versi aktif: ${model.version}.` : "Belum ada model aktif."}{" "}
             {canManage && !model && "Jalankan Discover, lalu buat draf dari skema."}
           </p>
@@ -351,10 +351,10 @@ export default function DataSourcesPage() {
             spellCheck={false}
             rows={24}
             aria-label="YAML model semantik"
-            className="mt-2 w-full rounded border border-gray-300 p-3 font-mono text-xs"
+            className="mt-2 w-full rounded-lg border border-line p-3 font-mono text-xs"
           />
           {yamlProblems.length > 0 && (
-            <div role="alert" className="mt-2 rounded border border-red-300 bg-red-50 p-3 text-sm">
+            <div role="alert" className="mt-2 rounded-lg border border-danger bg-danger-soft p-3 text-sm">
               <p className="font-medium">Model belum bisa disimpan:</p>
               <ul className="mt-1 list-disc pl-5">
                 {yamlProblems.map((problem) => (
@@ -368,7 +368,7 @@ export default function DataSourcesPage() {
               <button
                 disabled={busy}
                 onClick={() => void draft(selected)}
-                className="rounded border border-gray-300 px-4 py-2 text-sm disabled:opacity-50"
+                className="btn btn-secondary"
               >
                 Buat draf dari skema
               </button>
