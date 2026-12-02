@@ -73,6 +73,16 @@ The token stops working once setup is complete.
 Compose profile `local-llm` pulls the local chat model and the BGE-M3 embedding model into
 Ollama. Embeddings are always local.
 
+To run without the local chat model and without Langfuse, use `make dev-lite`. It starts no
+profile, so neither `local-llm` nor `observability` runs. Two things to know:
+
+- The `ollama` service still starts (embeddings need it), but `ollama-pull` does not, so pull
+  the embedding model yourself: `docker compose exec ollama ollama pull bge-m3`.
+- Chat then needs a remote provider. The default is `LLM_PROVIDER=deepseek`, so set
+  `DEEPSEEK_API_KEY` in `.env`. The fallback `ollama/qwen2.5:7b` is unavailable unless pulled.
+
+`make down` stops everything, including the optional profiles.
+
 Compose profile `reranker` starts a cross-encoder reranker (text-embeddings-inference with
 `BAAI/bge-reranker-v2-m3`, about 2.3 GB of weights cached in a volume). Start it with
 `docker compose --profile reranker up -d reranker` and set `RERANKER_ENABLED=true` in `.env`.
