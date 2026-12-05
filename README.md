@@ -1,23 +1,20 @@
 <div align="center">
 
-<img src="docs/images/banner.svg" alt="NAWA.AI: Self-Hosted Enterprise Intelligence" width="320" />
+<img src="docs/images/logo.svg" alt="NAWA.AI: Self-Hosted Enterprise Intelligence" width="400" />
 
 # NAWA.AI
 
-**Self-Hosted Enterprise Intelligence.** Turns private documents and operational databases into cited answers and guarded read-only SQL, with every byte staying on your infrastructure.
+**Private by construction.** Self-hosted enterprise intelligence that turns internal documents and operational databases into cited answers and guarded read-only SQL. Built with Python 3.12, FastAPI, Next.js 16, and PostgreSQL 16 + pgvector. **Zero data egress when offline, zero unguarded SQL, 676 tests passing.**
 
-Built with Python 3.12, FastAPI, Next.js 16, and PostgreSQL 16 + pgvector. **596 API tests passing, 80 web tests passing, 0 mypy errors, 2 import contracts kept.**
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white&labelColor=2F3136)
+![FastAPI v0.115+](https://img.shields.io/badge/FastAPI-v0.115+-009688?style=flat&logo=fastapi&logoColor=white&labelColor=2F3136)
+![Next.js 16.4](https://img.shields.io/badge/Next.js-16.4.5-111111?style=flat&logo=nextdotjs&logoColor=white&labelColor=2F3136)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791?style=flat&logo=postgresql&logoColor=white&labelColor=2F3136)
+![Tests 676 passed](https://img.shields.io/badge/Tests-676_Passed-3FB950?style=flat&logo=pytest&logoColor=white&labelColor=2F3136)
+![mypy 0 errors](https://img.shields.io/badge/mypy-0_Errors-2A6DB2?style=flat&labelColor=2F3136)
+![License Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-4B5563?style=flat&labelColor=2F3136)
 
-[![CI](https://github.com/sakeeo/nawa.ai/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/sakeeo/nawa.ai/actions/workflows/ci.yml)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-Modular_Monolith-009688?style=flat-square&logo=fastapi&logoColor=white)
-![Next.js 16](https://img.shields.io/badge/Next.js-16.4.5-111111?style=flat-square&logo=nextdotjs&logoColor=white)
-![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL_16-pgvector_+_RLS-336791?style=flat-square&logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/Tests-596_API_%2B_80_Web-3FB950?style=flat-square&logo=pytest&logoColor=white)
-![mypy](https://img.shields.io/badge/mypy-strict_0_errors-2A6DB2?style=flat-square)
-![License](https://img.shields.io/badge/License-Apache--2.0-4F46E5?style=flat-square)
-
-[Features](#-key-features) • [Architecture](#-architecture) • [Stack](#-tech-stack) • [Quick Start](#-quick-start) • [Operations](#-operations-queue--worker) • [Quality](#-quality-assurance) • [Deployment](#-production-deployment)
+[Features](#-key-features) • [Architecture](#-architecture) • [Tech Stack](#-tech-stack) • [Quick Start](#-quick-start) • [Operations](#-operations-queue--worker) • [Quality](#-quality-assurance) • [Deployment](#-production-deployment) • [License](#-license)
 
 </div>
 
@@ -138,4 +135,8 @@ make offline-smoke            # air-gapped acceptance: local inference works, ou
 
 ---
 
-Licensed under the [Apache License 2.0](LICENSE).
+## 📄 License
+
+Released under the [Apache License 2.0](LICENSE). Commercial use, modification, and distribution are permitted provided copyright and license notices are retained; the license includes an express patent grant and is provided without warranty.
+
+---
