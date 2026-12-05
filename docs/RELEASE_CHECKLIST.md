@@ -30,7 +30,7 @@ Phase 0 acceptance (T0-21) uses the "Phase 0" items; Phase 1 acceptance (T1-16) 
 ## Release
 
 - [x] Documents match behaviour (see `docs/WORKFLOW.md` section 0.4). (2026-11-08: README and .env.example updated for Langfuse; other docs checked)
-- [x] Feature branch merged into `master` with a merge commit. (2026-11-08, f415ac2)
+- [x] Feature branch merged into `main` with a merge commit. (2026-11-08, f415ac2)
 - [x] Version and commit hash recorded in `roadmap/PHASE <n> - <Name>/PROGRESS.md`. (2026-11-08, Phase 0 = 0.1.0 at 0672896)
 
 ## Phase 1: Knowledge Intelligence
@@ -57,7 +57,7 @@ Manual, from a fresh clone (new directory, new Compose project name, new volumes
 - [ ] Chat works with the internet blocked (local model); `make offline-smoke` only covers the gateway and embeddings.
 - [ ] `docs/evaluation-report.md` matches the latest run and states which targets were met or missed (see the report: all seven met with DeepSeek as generator; the local 7B model misses latency, citation accuracy and injection resistance).
 - [ ] ADRs 0008-0010 present and consistent with the code.
-- [ ] Merged into `master` with a merge commit; version and hashes recorded in `PROGRESS.md`.
+- [ ] Merged into `main` with a merge commit; version and hashes recorded in `PROGRESS.md`.
 
 ## Phase 2: Business Intelligence
 
@@ -84,5 +84,5 @@ Manual, from a fresh clone (new volumes, `.env` from `.env.example` with `DATA_E
 - [ ] With a local model and the internet blocked, asking works (quality lower; compare in the report); creating a source and Discover need no internet.
 - [ ] Deleting a source removes its schema, model and examples and keeps the query history.
 - [ ] ADRs 0011-0013 present and consistent with the code; `docs/architecture.md` and `README.md` match behaviour.
-- [ ] Merged into `master` with a merge commit; version and hashes recorded in `PROGRESS.md`.
+- [ ] Merged into `main` with a merge commit; version and hashes recorded in `PROGRESS.md`.
 

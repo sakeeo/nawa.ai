@@ -20,7 +20,7 @@ Penanda `{NAMA}` di badan dokumen merujuk ke nilai di tabel Bagian 0.
 |---|---|
 | `{PROYEK}` | NAWA.AI (platform Enterprise Intelligence & Automation self-hosted; monorepo `apps/api` Python 3.12 + FastAPI, `apps/web` Next.js + TypeScript, PostgreSQL 16 + pgvector, Redis, LiteLLM, LangGraph) |
 | `{BAHASA}` | Inggris untuk kode, komentar, commit, README, ADR, dan semua dokumen yang disimpan. Chat dengan pengguna memakai bahasa pengguna (biasanya Indonesia). Berkas ini sendiri berbahasa Indonesia |
-| `{CABANG_UTAMA}` | `master` |
+| `{CABANG_UTAMA}` | `main` |
 | `{SPEC_DIR}` | `docs/superpowers/specs/` (lokal, tidak di-commit) |
 | `{PLAN_DIR}` | `docs/superpowers/plans/` (fitur tunggal), `roadmap/PHASE <n> - <Nama>/` (fase besar; lokal, tidak di-commit) |
 | `{UJI_SATU}` | API: `cd apps/api && uv run pytest <berkas>`; web: `cd apps/web && pnpm vitest run <berkas>` |
@@ -93,14 +93,14 @@ Penanda `{NAMA}` di badan dokumen merujuk ke nilai di tabel Bagian 0.
 
 ### 0.5 Langkah rilis
 
-Rilis di sini berarti sebuah fase selesai dan digabung ke `master`. Proyek belum didistribusikan sebagai installer.
+Rilis di sini berarti sebuah fase selesai dan digabung ke `main`. Proyek belum didistribusikan sebagai installer.
 
 1. Pastikan `.env` berasal dari `.env.example` dengan semua rahasia terisi.
 2. `make lint`, lalu `cd apps/api && uv run pytest` dengan `TEST_DATABASE_OWNER_URL` terisi, lalu `cd apps/web && pnpm test && pnpm build`.
 3. `make dev` pada instalasi bersih; selesaikan wizard setup.
 4. `make offline-smoke`.
 5. Kerjakan `docs/RELEASE_CHECKLIST.md`.
-6. Gabungkan branch fitur ke `master` dengan merge commit; catat hash di `PROGRESS.md`.
+6. Gabungkan branch fitur ke `main` dengan merge commit; catat hash di `PROGRESS.md`.
 
 ### 0.6 Lingkungan, alat, dan larangan commit
 
