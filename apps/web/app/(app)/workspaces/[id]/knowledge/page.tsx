@@ -19,10 +19,10 @@ import { useMe } from "@/lib/user-context";
 
 const POLL_MS = 3000;
 const STATUS_LABEL: Record<DocumentStatus, { text: string; className: string }> = {
-  queued: { text: "Antre", className: "bg-gray-100 text-gray-700" },
-  processing: { text: "Diproses", className: "bg-blue-100 text-blue-800" },
-  ready: { text: "Siap", className: "bg-green-100 text-green-800" },
-  failed: { text: "Gagal", className: "bg-red-100 text-red-800" },
+  queued: { text: "Antre", className: "bg-surface-alt text-foreground" },
+  processing: { text: "Diproses", className: "bg-info-soft text-info-text" },
+  ready: { text: "Siap", className: "bg-success-soft text-success-text" },
+  failed: { text: "Gagal", className: "bg-danger-soft text-danger-text" },
 };
 
 export default function KnowledgePage() {
@@ -105,16 +105,16 @@ export default function KnowledgePage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Knowledge</h1>
-        <Link href={`/workspaces/${id}`} className="text-sm text-gray-600 underline">
+        <h1 className="text-3xl">Knowledge</h1>
+        <Link href={`/workspaces/${id}`} className="text-sm text-muted hover:text-foreground">
           Kembali ke workspace
         </Link>
       </div>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-muted">
         Dokumen yang diunggah menjadi sumber jawaban AI Assistant untuk workspace ini.
       </p>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-red-600">
+        <p role="alert" className="mt-3 text-sm text-danger-text">
           {error}
         </p>
       )}
@@ -127,8 +127,8 @@ export default function KnowledgePage() {
           }}
           onDragLeave={() => setDragging(false)}
           onDrop={onDrop}
-          className={`mt-4 rounded border-2 border-dashed p-6 text-center text-sm ${
-            dragging ? "border-gray-900 bg-gray-50" : "border-gray-300"
+          className={`mt-4 rounded-lg border border-neutral border-dashed p-6 text-center text-sm ${
+            dragging ? "border-primary bg-surface-alt" : "border-line"
           }`}
         >
           <p>Tarik berkas ke sini, atau</p>
@@ -148,19 +148,19 @@ export default function KnowledgePage() {
           >
             {uploading ? "Mengunggah…" : "Pilih berkas"}
           </label>
-          <p className="mt-2 text-xs text-gray-500">PDF, DOCX, TXT, MD. Maksimal 20 MB per berkas.</p>
+          <p className="mt-2 text-xs text-muted">PDF, DOCX, TXT, MD. Maksimal 20 MB per berkas.</p>
         </div>
       )}
 
       {documents === null ? (
-        !error && <p className="mt-6 text-sm text-gray-500">Memuat…</p>
+        !error && <p className="mt-6 text-sm text-muted">Memuat…</p>
       ) : documents.length === 0 ? (
-        <p className="mt-6 rounded border bg-white p-6 text-center text-sm text-gray-500">
+        <p className="mt-6 rounded-lg border border-line bg-surface p-6 text-center text-sm text-muted">
           Belum ada dokumen
         </p>
       ) : (
-        <table className="mt-6 w-full rounded border bg-white text-sm">
-          <thead className="text-left text-gray-500">
+        <table className="mt-6 w-full rounded-lg border border-line bg-surface text-sm">
+          <thead className="text-left text-muted">
             <tr>
               <th className="px-3 py-2">Nama</th>
               <th className="px-3 py-2">Ukuran</th>
@@ -174,14 +174,14 @@ export default function KnowledgePage() {
             {documents.map((doc) => {
               const status = STATUS_LABEL[doc.status];
               return (
-                <tr key={doc.id} className="border-t align-top">
+                <tr key={doc.id} className="border-t border-line align-top">
                   <td className="px-3 py-2 break-all">{doc.filename}</td>
                   <td className="px-3 py-2 whitespace-nowrap">{formatSize(doc.size_bytes)}</td>
                   <td className="px-3 py-2">{doc.page_count ?? "–"}</td>
                   <td className="px-3 py-2">
-                    <span className={`rounded px-2 py-0.5 text-xs ${status.className}`}>{status.text}</span>
+                    <span className={`chip ${status.className}`}>{status.text}</span>
                     {doc.status === "failed" && doc.error && (
-                      <p className="mt-1 text-xs text-red-700">{doc.error}</p>
+                      <p className="mt-1 text-xs text-danger-text">{doc.error}</p>
                     )}
                   </td>
                   <td className="px-3 py-2 whitespace-nowrap">
@@ -194,12 +194,12 @@ export default function KnowledgePage() {
                           onClick={() =>
                             void act(() => api.retryDocument(id, doc.id), "Tidak dapat mencoba ulang.")
                           }
-                          className="mr-3 underline"
+                          className="btn btn-secondary btn-sm mr-2"
                         >
                           Coba lagi
                         </button>
                       )}
-                      <button onClick={() => remove(doc)} className="text-red-600 underline">
+                      <button onClick={() => remove(doc)} className="btn btn-danger btn-sm">
                         Hapus
                       </button>
                     </td>

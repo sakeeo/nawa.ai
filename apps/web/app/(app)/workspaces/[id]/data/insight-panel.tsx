@@ -21,22 +21,22 @@ export function InsightPanel({ workspaceId, queryId }: { workspaceId: string; qu
   }, [workspaceId, queryId]);
 
   return (
-    <section aria-label="Ringkasan" className="rounded border bg-white p-4 text-sm">
+    <section aria-label="Ringkasan" className="rounded-lg border border-line bg-surface p-4 text-sm">
       <h3 className="font-medium">Ringkasan</h3>
       {state.kind === "loading" && (
         <div aria-busy="true" className="mt-2 space-y-2">
-          <div className="h-3 w-3/4 animate-pulse rounded bg-gray-200" />
-          <div className="h-3 w-1/2 animate-pulse rounded bg-gray-200" />
+          <div className="h-3 w-3/4 animate-pulse rounded bg-line" />
+          <div className="h-3 w-1/2 animate-pulse rounded bg-line" />
         </div>
       )}
       {state.kind === "error" && (
-        <p className="mt-2 text-gray-500">Ringkasan tidak tersedia. Tabel dan grafik di atas tetap berlaku.</p>
+        <p className="mt-2 text-muted">Ringkasan tidak tersedia. Tabel dan grafik di atas tetap berlaku.</p>
       )}
       {state.kind === "ok" && (
         <>
           <p className="mt-2">{state.text}</p>
           {!state.grounded && (
-            <p className="mt-2 text-xs text-gray-600">
+            <p className="mt-2 text-xs text-muted">
               Narasi dari model tidak lolos verifikasi angka, jadi yang ditampilkan adalah ringkasan baku
               dari hasil query.
             </p>

@@ -28,13 +28,13 @@ export default function AiSettingsPage() {
   }
 
   if (!user.is_admin) {
-    return <p className="text-sm text-gray-600">Only instance admins can use this page.</p>;
+    return <p className="text-sm text-muted">Only instance admins can use this page.</p>;
   }
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold">AI provider test</h1>
-      <p className="mt-1 text-sm text-gray-600">
+      <h1 className="text-3xl">AI provider test</h1>
+      <p className="mt-1 text-sm text-muted">
         Sends one message through the LLM gateway. The call is traced in Langfuse when it is
         enabled.
       </p>
@@ -44,9 +44,9 @@ export default function AiSettingsPage() {
           {busy ? "Calling…" : "Send"}
         </button>
       </form>
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-danger-text">{error}</p>}
       {result && (
-        <dl className="mt-4 space-y-1 rounded border bg-white p-4 text-sm">
+        <dl className="mt-4 space-y-1 rounded-lg border border-line bg-surface p-4 text-sm">
           <dt className="font-medium">Reply</dt>
           <dd>{result.content}</dd>
           <dt className="mt-2 font-medium">Model</dt>

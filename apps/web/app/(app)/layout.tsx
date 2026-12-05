@@ -23,25 +23,25 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     router.replace("/login");
   }
 
-  if (!me) return <p className="p-8 text-sm text-gray-500">Loading…</p>;
+  if (!me) return <p className="p-8 text-sm text-muted">Loading…</p>;
 
   return (
     <UserProvider value={me}>
-      <header className="flex items-center justify-between border-b bg-white px-6 py-3">
-        <nav className="flex items-center gap-4 text-sm">
-          <Link href="/workspaces" className="font-semibold">
+      <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-line bg-surface/80 px-6 backdrop-blur">
+        <nav className="flex items-center gap-4 text-sm font-medium">
+          <Link href="/workspaces" className="font-display text-lg font-bold tracking-tight text-foreground hover:text-foreground">
             NAWA.AI
           </Link>
-          {me.user.is_admin && <Link href="/settings/ai">AI settings</Link>}
+          {me.user.is_admin && <Link href="/settings/ai" className="rounded-md px-3 py-1.5 text-muted hover:bg-surface-alt hover:text-foreground">AI settings</Link>}
         </nav>
-        <div className="flex items-center gap-3 text-sm text-gray-600">
+        <div className="flex items-center gap-3 text-sm text-muted">
           {me.user.email}
-          <button onClick={logout} className="underline">
+          <button onClick={logout} className="btn btn-ghost btn-sm">
             Sign out
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl p-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1280px] px-6 py-8">{children}</main>
     </UserProvider>
   );
 }

@@ -31,12 +31,12 @@ export default function InvitePage() {
     }
   }
 
-  if (!preview) return <p className="p-8 text-sm text-gray-600">{error || "Loading…"}</p>;
+  if (!preview) return <p className="p-8 text-sm text-muted">{error || "Loading…"}</p>;
 
   return (
-    <main className="mx-auto max-w-sm p-8">
-      <h1 className="text-2xl font-semibold">Join {preview.workspace_name}</h1>
-      <p className="mt-1 text-sm text-gray-600">
+    <main className="mx-auto mt-16 max-w-sm px-6"><div className="card p-8">
+      <h1 className="text-3xl">Join {preview.workspace_name}</h1>
+      <p className="mt-1 text-sm text-muted">
         {preview.email} will join as <strong>{preview.role}</strong>.
       </p>
       <form onSubmit={accept} className="mt-6 space-y-4">
@@ -44,9 +44,9 @@ export default function InvitePage() {
           Choose a password (at least 12 characters, leave empty if you already have an account)
           <input name="password" type="password" minLength={12} className={inputClass} />
         </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-text">{error}</p>}
         <button className={`${buttonClass} w-full`}>Accept invitation</button>
       </form>
-    </main>
+    </div></main>
   );
 }

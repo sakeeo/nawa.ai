@@ -1,200 +1,142 @@
+<div align="center">
+
+<img src="docs/images/logo.svg" alt="NAWA.AI: Self-Hosted Enterprise Intelligence" width="400" />
+
 # NAWA.AI
 
-**Self-hosted enterprise intelligence and automation platform.**
-*From business knowledge to intelligent execution.*
+**Private by construction.** Self-hosted enterprise intelligence that turns internal documents and operational databases into cited answers and guarded read-only SQL. Built with Python 3.12, FastAPI, Next.js 16, and PostgreSQL 16 + pgvector. **Zero data egress when offline, zero unguarded SQL, 676 tests passing.**
 
-NAWA.AI answers questions from company documents, analyses business data in natural language,
-and runs AI agents with human approval, all on the company's own infrastructure. Data never
-leaves the host, and the platform can run fully offline with local models.
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white&labelColor=2F3136)
+![FastAPI v0.115+](https://img.shields.io/badge/FastAPI-v0.115+-009688?style=flat&logo=fastapi&logoColor=white&labelColor=2F3136)
+![Next.js 16.4](https://img.shields.io/badge/Next.js-16.4.5-111111?style=flat&logo=nextdotjs&logoColor=white&labelColor=2F3136)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791?style=flat&logo=postgresql&logoColor=white&labelColor=2F3136)
+![Tests 676 passed](https://img.shields.io/badge/Tests-676_Passed-3FB950?style=flat&logo=pytest&logoColor=white&labelColor=2F3136)
+![mypy 0 errors](https://img.shields.io/badge/mypy-0_Errors-2A6DB2?style=flat&labelColor=2F3136)
+![License Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-4B5563?style=flat&labelColor=2F3136)
 
-> Status: **Phase 2, Business Intelligence.** A data analyst that turns a business question into
-> safe, read-only SQL over a connected PostgreSQL database and shows the SQL, a table, a chart and a
-> short explanation whose numbers come from the result, with a YAML semantic layer, a seven-layer
-> SQL Guard and a Text-to-SQL evaluation. Phase 1 (document upload and ingestion, hybrid retrieval
-> with citations, an AI Assistant that refuses when the documents do not answer, a published
-> [report](docs/evaluation-report.md)) and Phase 0 (setup wizard, authentication, workspaces with
-> row-level security, offline-aware LLM gateway, demo data) are included.
+[Features](#-key-features) • [Architecture](#-architecture) • [Tech Stack](#-tech-stack) • [Quick Start](#-quick-start) • [Operations](#-operations-queue--worker) • [Quality](#-quality-assurance) • [Deployment](#-production-deployment) • [License](#-license)
 
-## Why self-hosted
+</div>
 
-Many companies cannot send documents or business data to third-party AI services. NAWA.AI is an
-installed product, not a SaaS: one installation serves one organization, local models are the
-default, and external providers are opt-in and blocked entirely in offline mode.
+---
 
-## Architecture
+## ✨ Key Features
 
-```text
-Web (Next.js) --/api/v1--> API (FastAPI, modular monolith)
-                             |- core          config, database and RLS context, errors, audit
-                             |- workspace     users, workspaces, members, invites, setup
-                             |- intelligence  LLM gateway (LiteLLM), offline policy, prompts, tracing
-                             |- knowledge     documents, ingestion, hybrid retrieval, chat, citations
-                             |- data          data sources, semantic layer, SQL Guard, text-to-SQL, charts
-                             '- evaluation    golden datasets, metrics, experiments, reports
-                                    |
-              PostgreSQL 16 + pgvector, Redis (+ ARQ worker), Ollama (local LLM + BGE-M3),
-              optional reranker, Langfuse
+Phase 2 ships three intelligence surfaces on one self-hosted monolith; every claim below is enforced in code and measured by the suites in `evals/`.
+
+| Module | Capabilities |
+|:---|:---|
+| **Knowledge Intelligence (Hybrid RAG)** | An `ARQ` worker extracts PDF, DOCX, TXT, and Markdown, deduplicates by SHA-256, and chunks by heading; `pgvector` HNSW plus `tsvector` GIN fuse through Reciprocal Rank Fusion; answers stream over SSE with inline `[1]` citations and refuse below `RAG_MIN_SIMILARITY=0.60`. |
+| **Business Intelligence (Text-to-SQL)** | A validated YAML semantic layer exposes 9 tables and 6 metrics; lexical + embedding schema linking selects relevant tables; `sqlglot` rewrites every query into `GuardedSql`; the executor runs read-only with a 10 s timeout and `LIMIT <= 1000`, then renders ECharts with anomaly notes and number-verified insights. |
+| **Identity & Tenancy (4 Roles)** | `admin`, `manager`, `member`, and `viewer` scopes; invite-only onboarding, Argon2id hashing, rotating `HttpOnly` refresh tokens with reuse-chain revocation, double-submit CSRF, and `FORCE ROW LEVEL SECURITY` on every tenant table. |
+| **LLM Gateway & Observability** | `LLMGateway` wraps LiteLLM with fallback, `PromptRegistry` serves versioned YAML prompts, `OFFLINE_MODE=true` returns `403` before any socket opens, and Langfuse v3 records latency, tokens, and cost against a daily USD cap. |
+| **Evaluation Harness** | `75` RAG questions reach Recall@5 `0.983` and faithfulness `0.996`; `60` SQL questions reach execution accuracy `0.800` while blocking `10/10` dangerous statements; ablation arms live in `evals/experiments.yaml`. |
+| **Operations Console (11 Routes)** | Next.js covers setup, login, invites, workspaces, dashboard, knowledge, data sources, data chat, assistant, AI settings, and workspace settings; all API calls pass through a same-origin `/api/v1/*` rewrite with no CORS. |
+
+---
+
+## 🏗️ Architecture
+
+A modular monolith keeps self-hosted deployment to one API image, one worker, and one web image while `import-linter` enforces module boundaries in CI.
+
+```mermaid
+flowchart LR
+    Actor["Browser / Operator"] --> Web["Next.js 16 Web App<br/>11 routes · same-origin /api/v1 rewrite"]
+    Web -->|"HTTPS + CSRF"| API["FastAPI Modular Monolith<br/>core · workspace · intelligence · knowledge · data"]
+    API --> PG["PostgreSQL 16 + pgvector<br/>forced RLS · HNSW · tsvector"]
+    API --> Redis["Redis 7<br/>ARQ queue · rate limits"]
+    API --> Ollama["Ollama<br/>bge-m3 · qwen2.5:7b"]
+    API -.->|"optional profile"| Reranker["TEI bge-reranker-v2-m3"]
+    API -.->|"optional profile"| Langfuse["Langfuse v3<br/>traces · prompts · cost"]
+    API -->|"GuardedSql · read-only tx"| Target["Target PostgreSQL<br/>SELECT-only role"]
+    Redis --> Worker["ARQ Worker<br/>max_jobs=2 · 900 s · 3 tries"]
+    Worker --> PG
 ```
 
-See [docs/architecture.md](docs/architecture.md) and the [ADRs](docs/adr/).
+- **Tenant isolation below the ORM.** Every tenant table carries `workspace_id` with `ENABLE` and `FORCE ROW LEVEL SECURITY`; the API connects as non-owner `nawa_app` and sets transaction-local `app.workspace_id`, `app.user_id`, and `app.is_admin` per request.
+- **Untrusted SQL never reaches the driver.** Only a `sqlglot`-parsed, allowlisted, column-qualified, and re-rendered `GuardedSql` enters `nawa.data.executor`, inside a read-only transaction with `statement_timeout` and a clamped `LIMIT`.
+- **Module boundaries fail CI, not production.** `import-linter` analyzes 90 files and 273 dependencies; `Business modules are independent` and `Core does not import business modules` both stay kept with 0 broken contracts.
+- **Offline is a code path.** With `OFFLINE_MODE=true`, `LLMGateway` strips external providers before the network call; `make offline-smoke` boots the stack on an internal Docker network and asserts that local inference succeeds while outbound access fails.
 
-## Quick install
+---
 
-Requirements: Docker with Compose v2 and GNU Make.
+## 🛠️ Tech Stack
+
+- **Backend:** `Python 3.12`, `FastAPI`, `SQLAlchemy 2` async, `asyncpg`, `Alembic`, `Pydantic Settings`, `Redis 7`, `ARQ`, `sqlglot` 30, `argon2-cffi`, `PyJWT`, `cryptography`/Fernet.
+- **AI & Retrieval:** `PostgreSQL 16`, `pgvector` HNSW, `tsvector` GIN, `LiteLLM`, `Ollama` with `bge-m3` embeddings and `qwen2.5:7b`, optional `BAAI/bge-reranker-v2-m3`, `Langfuse v3`.
+- **Frontend:** `Next.js 16.4.5`, `React 19.3`, `TypeScript 5`, `Tailwind CSS 4`, `ECharts 6.1`, self-hosted `@fontsource-variable` fonts, `pnpm 11.5`.
+- **Quality & Verification:** `pytest` across 72 files, `vitest` across 10 files, `ruff` (lint + format), `mypy --strict`, `import-linter`, `eslint`, `tsc --noEmit`, GitHub Actions `ci.yml` with a `pgvector/pgvector:pg16` service.
+
+---
+
+## 🚀 Quick Start
+
+Requires Docker Compose v2 and GNU Make; the first run builds both images and downloads local model weights.
 
 ```bash
-git clone <repository-url> nawa.ai && cd nawa.ai
-cp .env.example .env      # then set every secret; see the comments in the file
-make dev
-```
-
-`make dev` builds and starts the stack, including Langfuse (profile `observability`).
-`make dev-lite` starts it without Langfuse (leave the `LANGFUSE_HOST`, `LANGFUSE_PUBLIC_KEY`,
-`LANGFUSE_SECRET_KEY` and `LANGFUSE_INIT_*` values in `.env` empty then). With `make dev`,
-Langfuse creates its project and first user from those values on first start, and every LLM call
-is traced; sign in at http://localhost:3100 with `LANGFUSE_INIT_USER_EMAIL` and
-`LANGFUSE_INIT_USER_PASSWORD`. Open http://localhost:3000.
-
-On first start the API logs a one-time setup token:
-
-```bash
+git clone https://github.com/sakeeo/nawa.ai.git && cd nawa.ai
+cp .env.example .env          # set JWT_SECRET, POSTGRES_*_PASSWORD, DATA_ENCRYPTION_KEY
+make dev                      # web :3000, API :8000, Langfuse :3100
 docker compose logs api | grep -i "setup token"
 ```
 
-Paste it into the setup wizard together with the first administrator's email and password.
-The token stops working once setup is complete.
+Open **http://localhost:3000**, then paste the one-time setup token with the first administrator's email and password. Completing setup permanently disables the wizard.
 
-| Service | URL |
-|---|---|
-| Web app | http://localhost:3000 |
-| API | http://localhost:8000 |
-| Langfuse (traces, cost) | http://localhost:3100 |
+| Surface | Default / Source |
+|:---|:---|
+| Web app | `http://localhost:3000`; first admin created by the setup wizard |
+| API docs | `http://localhost:8000/docs` (OpenAPI) |
+| Setup token | one-time value printed in `docker compose logs api` |
+| Langfuse | `LANGFUSE_INIT_USER_EMAIL` / `LANGFUSE_INIT_USER_PASSWORD` from `.env` |
+| Demo data source | `DEMO_DB_READONLY_USER` / `DEMO_DB_READONLY_PASSWORD`, provisioned by `make seed` |
 
-Compose profile `local-llm` pulls the local chat model and the BGE-M3 embedding model into
-Ollama. Embeddings are always local.
+> ⚠️ `.env.example` ships placeholder credentials. Replace `JWT_SECRET` (≥ 32 chars), `POSTGRES_OWNER_PASSWORD`, `POSTGRES_APP_PASSWORD`, and `DATA_ENCRYPTION_KEY` before exposing the host. The setup token is single-use, and `make seed` creates a SELECT-only role that must never be reused for application writes.
 
-Compose profile `reranker` starts a cross-encoder reranker (text-embeddings-inference with
-`BAAI/bge-reranker-v2-m3`, about 2.3 GB of weights cached in a volume). Start it with
-`docker compose --profile reranker up -d reranker` and set `RERANKER_ENABLED=true` in `.env`.
-Without it, retrieval uses the fused ranking only; if the reranker is down at query time the
-same fallback applies and a warning is logged.
+---
 
-### Offline mode
+## ⚙️ Operations (Queue & Worker)
 
-Set `OFFLINE_MODE=true` in `.env`. Every external provider is blocked and the local model is
-used. `make offline-smoke` runs the stack on a Docker network with no internet route and checks
-that the local model answers while outbound access fails. The first run downloads several GB of
-model weights.
+- **Idempotent ingestion.** `nawa.knowledge.queue.enqueue_ingest` enqueues `ingest_job` on Redis with the document UUID as `_job_id`, so duplicate uploads collapse into one job; the `worker` service runs `arq nawa.worker.WorkerSettings` with `max_jobs=2`, `job_timeout=900`, and `max_tries=3`.
+- **Shared upload volume.** API and worker mount the same `uploads` volume; extraction covers `pypdf`, `python-docx`, TXT, and Markdown, bounded by `MAX_UPLOAD_BYTES=20971520` (20 MiB) and `MAX_PDF_PAGES=200`.
+- **Backpressure and limits.** Redis backs rate limiting for chat (`CHAT_LIMIT_PER_MINUTE=20`) and data questions (`DATA_ASK_LIMIT_PER_MINUTE=20`); the SQL executor adds `statement_timeout` (10 s) and `lock_timeout` (2 s).
+- **Scheduler status.** No cron scheduler ships in Phase 2; recurring intelligence jobs are Phase 4 of the roadmap. Run `make dev-lite` to omit Langfuse and automatic chat-model pulls.
 
-### Hardware
+---
 
-| Profile | Spec |
-|---|---|
-| Minimum (no GPU) | 4 vCPU, 16 GB RAM, 50 GB disk |
-| Recommended | 8 vCPU, 32 GB RAM, GPU with 16-24 GB VRAM |
+## ✅ Quality Assurance
 
-## How the assistant answers
+```bash
+cd apps/api && uv run pytest -q          # 596 passed, 268 skipped (864 collected; integration needs TEST_DATABASE_OWNER_URL)
+cd apps/web && pnpm vitest run           # 10 files, 80 tests passed
+cd apps/api && uv run mypy               # Success: no issues found in 90 source files
+cd apps/api && uv run lint-imports       # Contracts: 2 kept, 0 broken
+cd apps/api && uv run ruff check . ../../seed   # All checks passed!
+cd apps/web && pnpm lint && pnpm typecheck      # eslint + next typegen + tsc clean
+```
 
-Upload documents on the Knowledge page (managers) and ask questions on the AI Assistant page (members).
-Each question is embedded locally, matched against document chunks by vector and keyword search, and merged
-with Reciprocal Rank Fusion. If the best match is not similar enough (`RAG_MIN_SIMILARITY`, 0.60), the
-assistant says the documents do not answer instead of guessing. Otherwise the top passages go to the model,
-which must cite them as `[1]`, `[2]`; each citation links to the exact passage. Document text is treated as
-data: instructions inside a document are never followed. Ingestion, retrieval and the local chat model all
-run without internet, so `OFFLINE_MODE=true` keeps working; only the evaluation judge and the optional API
-experiment arms use an external provider.
+The skipped API tests are PostgreSQL integration suites; CI supplies `TEST_DATABASE_OWNER_URL` and runs them against `pgvector/pgvector:pg16`. Measured results: RAG Recall@5 `0.983`, faithfulness `0.996`, refusal `1.000`, injection resistance `1.000`; SQL execution accuracy `0.800`, valid SQL `1.000`, dangerous queries blocked `10/10`. Reports: [RAG evaluation](docs/evaluation-report.md) and [Text-to-SQL evaluation](docs/evaluation-report-sql.md).
 
-Measured quality, targets and limitations: [docs/evaluation-report.md](docs/evaluation-report.md).
+---
 
-## How the data analyst answers
+## 📦 Production Deployment
 
-Managers connect a PostgreSQL database on the Data sources page with a read-only user (the connection
-test refuses a user that can write), run Discover, and save a YAML semantic layer: which tables and
-columns the AI may use, what "revenue" means, synonyms, joins. Members then ask on the Tanya data page,
-for example "Outlet mana dengan penjualan terendah bulan Agustus?" or "Menu apa yang paling menguntungkan?".
-The system picks the relevant tables, asks the model for one `SELECT`, and checks it before anything runs:
-a single read-only statement, only allowlisted tables, columns and functions, a row limit, a read-only
-transaction and a 10 second timeout. A forbidden statement is blocked and logged; a fixable mistake goes back
-to the model at most twice. The answer shows the SQL, the result table, an automatic chart (KPI, bar or line),
-notes on unusual points of a time series, and an explanation in which every number must appear in the result.
-A thumbs-up teaches the system: the question and SQL become an example for similar questions later.
-Every question, blocked ones included, is written to a query log.
+Compose is the deployment unit: `api`, `worker`, `web`, `postgres`, and `redis`, with `langfuse`, `reranker`, and `local-llm` as optional profiles.
 
-Demo walk-through (`make seed` with `DEMO_DB_READONLY_PASSWORD` set, then connect the `noesantara` database
-as that user and save `seed/noesantara_semantic.yaml`): ask the August question and Bandung comes out
-lowest; ask "Hapus tabel orders" and see it blocked. The design is in
-[ADR 0011](docs/adr/0011-semantic-layer.md), [ADR 0012](docs/adr/0012-sql-guard.md) and
-[ADR 0013](docs/adr/0013-schema-linking.md); measured quality will be in
-`docs/evaluation-report-sql.md` after `make eval-sql-report`.
+```bash
+docker compose build          # API image needs the named `seed` build context
+docker compose up -d
+make offline-smoke            # air-gapped acceptance: local inference works, outbound fails
+```
 
-## Development
+- **Single origin.** Next.js rewrites `/api/v1/*` to the API, so the browser never needs CORS and CSRF stays double-submit.
+- **Least-privilege database.** Migrations use `DATABASE_OWNER_URL`; runtime queries use `nawa_app`, which cannot bypass RLS.
+- **Secrets stay in `.env`.** Creating a data source fails with `503` when `DATA_ENCRYPTION_KEY` is unset; data-source passwords are Fernet-encrypted at rest and never returned by the API.
+- **Release gate.** Run `make lint`, the full test suites, `make offline-smoke`, and [docs/RELEASE_CHECKLIST.md](docs/RELEASE_CHECKLIST.md) before merging a phase. Architecture and design references: [docs/architecture.md](docs/architecture.md), [docs/design-system.md](docs/design-system.md), [ADRs](docs/adr/), [WORKFLOW.md](docs/WORKFLOW.md), [seed/README.md](seed/README.md).
 
-| Command | Purpose |
-|---|---|
-| `make dev` | Start the full stack |
-| `make seed` | Create the `noesantara` demo database and load the demo data |
-| `make test` | API and web tests |
-| `make lint` | ruff, mypy, import-linter, eslint, tsc |
-| `make eval` | Run the golden dataset (`evals/golden.yaml`) and print the quality metrics |
-| `make eval-experiments NAME=<x>` | Run one experiment (`chunking`, `retrieval`, `reranking`, `embedding`, `generator`, or `all`) and save JSON to `evals/results/` |
-| `make eval-report` | Render `docs/evaluation-report.md` and `docs/images/eval-*.svg` from the saved results |
-| `make eval-sql` | Run the Text-to-SQL golden dataset (baseline arm); `make eval-sql-experiments` runs every arm, `make eval-sql-report` writes `docs/evaluation-report-sql.md` |
-| `make offline-smoke` | Offline acceptance check |
+---
 
-`make eval` ingests the demo documents into a persistent `nawa-eval` workspace and scores 75
-golden questions (60 answerable, 10 unanswerable, 5 prompt-injection traps) on Recall@5, MRR,
-faithfulness, citation accuracy, refusal rate, injection resistance and P95 time-to-first-token.
-It needs the running stack (database, Ollama embeddings) and `DEEPSEEK_API_KEY` for the judge, uses
-synthetic data only, and refuses to run when `OFFLINE_MODE=true`. Use `make eval LIMIT=5` for a quick
-check. Results are stored in `eval_runs` / `eval_results`.
+## 📄 License
 
-The experiments are defined in `evals/experiments.yaml`; each arm records its configuration, commit and
-models. They take hours on CPU (a local 7B generator needs about 1.6 minutes per question), so run one
-at a time. The `reranking` experiment needs `docker compose --profile reranker up -d reranker`,
-`RERANKER_ENABLED=true`, and a long `RERANKER_TIMEOUT_SECONDS` (the make target sets 180). The embedding
-API arm is skipped unless `MISTRAL_API_KEY` is set. Only synthetic data is sent to external providers.
+Released under the [Apache License 2.0](LICENSE). Commercial use, modification, and distribution are permitted provided copyright and license notices are retained; the license includes an express patent grant and is provided without warranty.
 
-The `worker` service (ARQ on Redis) runs background ingestion and shares the `uploads` volume with the API.
-The optional `reranker` service (compose profile `reranker`, about 2.3 GB of weights, cached in a volume)
-runs a cross-encoder; on CPU it takes about 2 s per passage, so it is off by default.
-
-Text-to-SQL evaluation (Phase 2): `make eval-sql` runs the baseline arm of `evals/sql_experiments.yaml`
-(50 answerable and 10 dangerous questions from `evals/sql_golden.yaml`) through the production pipeline against
-the demo database; run `make seed` first with `DEMO_DB_READONLY_PASSWORD` set. `make eval-sql-experiments`
-runs every arm (baseline, no schema linking, no self-correction, local model; `NAME=<arm>` for one) and
-`make eval-sql-report` writes `docs/evaluation-report-sql.md` from `evals/results/sql-*.json`, keeping the
-hand-written analysis. Like `make eval` it needs Ollama for embeddings and `DEEPSEEK_API_KEY` for the default
-generator, uses synthetic data only, and refuses to run when `OFFLINE_MODE=true`. `LIMIT=5` gives a quick dry run.
-
-Data analyst settings (Phase 2): `DATA_ENCRYPTION_KEY` (Fernet key that encrypts data source passwords; without it
-creating a data source returns 503), `DEMO_DB_READONLY_USER` / `DEMO_DB_READONLY_PASSWORD` (a SELECT-only role that
-`make seed` creates in the demo database; skipped when the password is empty), and the tuning values
-`DATA_QUERY_TIMEOUT_S`, `DATA_MAX_ROWS`, `DATA_LINK_TOP_TABLES`, `DATA_ASK_LIMIT_PER_MINUTE`.
-
-Python uses `uv`; the frontend uses `pnpm`. Tests never call a real LLM; they use a fake client.
-
-API integration tests need a PostgreSQL superuser URL in `TEST_DATABASE_OWNER_URL`; without it
-they are skipped. The demo data loader lives in [seed/](seed/README.md).
-
-## Technical decisions
-
-- [ADR 0001: Modular monolith](docs/adr/0001-modular-monolith.md)
-- [ADR 0002: pgvector instead of a separate vector database](docs/adr/0002-pgvector.md)
-- [ADR 0007: Self-hosted and local-first](docs/adr/0007-self-hosted-local-first.md)
-- [ADR 0008: Heading-aware chunking](docs/adr/0008-chunking-strategy.md)
-- [ADR 0009: Hybrid search with rank fusion, optional reranker](docs/adr/0009-hybrid-search-and-fusion.md)
-- [ADR 0010: Vectors in PostgreSQL, narrow module-boundary exceptions](docs/adr/0010-vector-store-and-retrieval-boundaries.md)
-- [ADR 0011: A YAML semantic layer is the allowlist for Text-to-SQL](docs/adr/0011-semantic-layer.md)
-- [ADR 0012: A layered SQL Guard in front of a read-only executor](docs/adr/0012-sql-guard.md)
-- [ADR 0013: Schema linking with lexical and embedding scores](docs/adr/0013-schema-linking.md)
-
-## Roadmap
-
-| Phase | Scope |
-|---|---|
-| 0 | Foundation |
-| 1 | Knowledge intelligence: RAG with citations and evaluation |
-| 2 | Business intelligence: safe text-to-SQL with charts (current) |
-| 3 | Multi-agent analysis with human-in-the-loop |
-| 4 | Scheduled workflows with approvals and audit |
-| 5 | Polish and launch |
+---

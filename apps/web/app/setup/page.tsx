@@ -46,18 +46,18 @@ export default function SetupPage() {
   }
 
   if (!status) {
-    return <p className="p-8 text-sm text-gray-500">{error || "Loading…"}</p>;
+    return <p className="p-8 text-sm text-muted">{error || "Loading…"}</p>;
   }
 
   return (
-    <main className="mx-auto max-w-lg p-8">
-      <h1 className="text-2xl font-semibold">Set up NAWA.AI</h1>
-      <p className="mt-1 text-sm text-gray-600">Create the first administrator for this installation.</p>
+    <main className="mx-auto mt-16 max-w-lg px-6"><div className="card p-8">
+      <h1 className="text-3xl">Set up NAWA.AI</h1>
+      <p className="mt-1 text-sm text-muted">Create the first administrator for this installation.</p>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <label className="block text-sm">
           Setup token
           <input name="setup_token" required autoComplete="off" className={inputClass} />
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-muted">
             Printed in the API log at start-up: <code>docker compose logs api</code>
           </span>
         </label>
@@ -81,11 +81,11 @@ export default function SetupPage() {
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="load_demo_data" /> Load the Resto Noesantara demo data
         </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-text">{error}</p>}
         <button disabled={busy} className={buttonClass}>
           {busy ? "Setting up…" : "Complete setup"}
         </button>
       </form>
-    </main>
+    </div></main>
   );
 }

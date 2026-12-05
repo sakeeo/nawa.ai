@@ -23,8 +23,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-8">
-      <h1 className="text-2xl font-semibold">Sign in to NAWA.AI</h1>
+    <main className="mx-auto mt-16 max-w-sm px-6"><div className="card p-8">
+      <h1 className="text-3xl">Sign in to NAWA.AI</h1>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <label className="block text-sm">
           Email
@@ -34,10 +34,10 @@ export default function LoginPage() {
           Password
           <input name="password" type="password" required className={inputClass} />
         </label>
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-danger-text">{error}</p>}
         <button className={`${buttonClass} w-full`}>Sign in</button>
       </form>
-      <p className="mt-4 text-xs text-gray-500">No account? Ask your administrator for an invitation.</p>
-    </main>
+      <p className="mt-4 text-xs text-muted">No account? Ask your administrator for an invitation.</p>
+    </div></main>
   );
 }

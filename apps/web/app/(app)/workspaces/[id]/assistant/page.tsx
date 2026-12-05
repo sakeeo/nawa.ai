@@ -178,13 +178,13 @@ export default function AssistantPage() {
   return (
     <div>
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">AI Assistant</h1>
-        <Link href={`/workspaces/${id}`} className="text-sm text-gray-600 underline">
+        <h1 className="text-3xl">AI Assistant</h1>
+        <Link href={`/workspaces/${id}`} className="text-sm text-muted hover:text-foreground">
           Kembali ke workspace
         </Link>
       </div>
       {notice && (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-danger-text">
           {notice}
         </p>
       )}
@@ -199,13 +199,13 @@ export default function AssistantPage() {
                 <button
                   onClick={() => void open(c.id)}
                   aria-current={c.id === conversationId ? "true" : undefined}
-                  className={`w-full rounded px-2 py-1 text-left break-words ${c.id === conversationId ? "bg-gray-200 font-medium" : "hover:bg-gray-100"}`}
+                  className={`w-full rounded px-2 py-1 text-left break-words ${c.id === conversationId ? "bg-line font-medium" : "hover:bg-surface-alt"}`}
                 >
                   {c.title}
                 </button>
               </li>
             ))}
-            {conversations.length === 0 && <li className="px-2 text-gray-500">Belum ada percakapan</li>}
+            {conversations.length === 0 && <li className="px-2 text-muted">Belum ada percakapan</li>}
           </ul>
         </nav>
 
@@ -215,10 +215,10 @@ export default function AssistantPage() {
             aria-live="polite"
             aria-busy={streaming}
             aria-label="Percakapan"
-            className="h-[28rem] space-y-3 overflow-y-auto rounded border bg-gray-50 p-4"
+            className="h-[28rem] space-y-3 overflow-y-auto rounded-lg border border-line bg-surface-alt p-4"
           >
             {messages.length === 0 && (
-              <p className="text-sm text-gray-500">
+              <p className="text-sm text-muted">
                 Tanyakan sesuatu tentang dokumen perusahaan, misalnya prosedur komplain atau kebijakan cuti.
               </p>
             )}
@@ -246,10 +246,10 @@ export default function AssistantPage() {
               maxLength={MAX_CHARS}
               aria-label="Pertanyaan"
               placeholder="Tulis pertanyaan… (Enter kirim, Shift+Enter baris baru)"
-              className="w-full rounded border border-gray-300 px-3 py-2 text-sm"
+              className="field"
             />
             {streaming ? (
-              <button onClick={() => abort.current?.abort()} className={`${buttonClass} bg-red-700`}>
+              <button onClick={() => abort.current?.abort()} className={`${buttonClass} bg-danger`}>
                 Berhenti
               </button>
             ) : (
@@ -258,7 +258,7 @@ export default function AssistantPage() {
               </button>
             )}
           </div>
-          <p className="mt-1 text-right text-xs text-gray-500">
+          <p className="mt-1 text-right text-xs text-muted">
             {input.length}/{MAX_CHARS}
           </p>
         </section>
