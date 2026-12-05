@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 140" width="440" height="140" role="img" aria-label="NAWA.AI — Enterprise Intelligence Platform">
+  <defs>
+    <linearGradient id="mark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <filter id="card-shadow" x="-15%" y="-15%" width="130%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0B0B0F" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+
+  <rect x="2" y="4" width="436" height="124" rx="20" fill="#FFFFFF" stroke="#E5E7EB" stroke-width="1.5" filter="url(#card-shadow)"/>
+
+  <rect x="34" y="36" width="60" height="60" rx="15" fill="url(#mark)"/>
+  <path d="M64 48 L85 59 L64 70 L43 59 Z" fill="#FFFFFF" opacity="0.96"/>
+  <path d="M43 70 L64 81 L85 70" fill="none" stroke="#C7D2FE" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43 80 L64 91 L85 80" fill="none" stroke="#818CF8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <text x="114" y="72" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="41" font-weight="800" letter-spacing="-1.4">
+    <tspan fill="#111827">NAWA</tspan><tspan fill="#4F46E5">.AI</tspan>
+  </text>
+  <text x="116" y="98" fill="#6B7280" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2.55">ENTERPRISE INTELLIGENCE PLATFORM</text>
+</svg>
